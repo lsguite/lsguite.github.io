@@ -142,10 +142,12 @@ def hl_card(src, alt, cap, href="", title="", meta=""):
 # Research highlights: figures listed in "figures" (data.json) if any, otherwise the figure of each first-author paper (max 3)
 cards = [hl_card(f["src"].lstrip("/"), f.get("alt", ""), f.get("caption", ""), f.get("url", "")) for f in D.get("figures", []) if os.path.exists(f.get("src", "").lstrip("/"))]
 if not cards:
-    chosen = [p for p in D["publications"] if p.get("highlight") is True]   # papers flagged "highlight": true win; otherwise all first-author papers
+    chosen = [p for p in D["publications"] if p.get("highlight") is True or (p.get("highlight_figure") or {}).get("src")]   # papers flagged "highlight": true win; otherwise all first-author papers
     pool = chosen or [p for p in D["publications"] if p.get("category") == "First author" and p.get("highlight") is not False]
     for p in pool:
-        fg = p.get("figure") or {}; src = fg.get("src", "").lstrip("/")
+        fg = p.get("highlight_figure") or {}
+        if not fg.get("src"): fg = p.get("figure") or {}      # "highlight_figure" is used here; "figure" (the summary one) only as a fallback
+        src = fg.get("src", "").lstrip("/")
         if src and os.path.exists(src):
             href = p.get("url") or (f"https://doi.org/{p['doi']}" if p.get("doi") else "")
             cards.append(hl_card(src, fg.get("alt", ""), fg.get("caption", ""), href, p["title"], f'{p.get("venue", "")} {p["year"]}'))
