@@ -46,7 +46,6 @@
    "authors": "L-S. Guité, A. Strugarek, A.J. Finley, S. Parenti, V. Réville, A. Paul, A.S. Brun, J. de Carpentier",
    "venue": "Astronomy & Astrophysics",
    "doi": "10.1051/0004-6361/202659975",
-   "highlights": [],
    "links": [],
    "summary": "In this paper, we investigated wether a sungrazer comet passing through the Sun's corona, in this case comet Lovejoy in December 2011, could spark solar activity through magnetic interactions similar to those studied in star–exoplanet systems (SPMI; star-planet magnetic interactions). By combining coronal wind MHD simulations with solar EUV observations and magnetic interaction scaling laws, we found that the comet's direct magnetic power is too weak to drive a brightening on its own, though it may still perturb coronal magnetic fields and help trigger flares. Future sungrazing comets offer a promising natural laboratory to test these star–planet-like interactions up close.",
    "figure": {
@@ -54,6 +53,9 @@
     "alt": "To be added",
     "caption": "Magnetic connectivity of comet Lovejoy inside the solar corona"
    }
+    "highlight_figure": {"src": "figures/3D_viz_comet.png",
+                    "alt": "",
+                    "caption": "Magnetic connectivity of comet Lovejoy inside the solar corona"},
   },
   {
    "category": "First author",
@@ -71,6 +73,7 @@
     "alt": "To be added",
     "caption": "Connectivity and transfer between two avalanche model lattices"
    }
+   
   },
   {
    "category": "First author",
@@ -86,7 +89,11 @@
     "alt": "To be added",
     "caption": "Sympathetic flares and magnetic connectivity between two solar active regions"
    }
+   "highlight_figure": {"src": "figures/SympathethicFlaresOnePanel_v3.png",
+              "alt": "",
+              "caption": "Sympathetic flares and magnetic connectivity between two solar active regions"},
   },
+  
   {
    "category": "Co-author with significant contributions",
    "year": 2026,
