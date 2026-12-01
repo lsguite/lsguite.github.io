@@ -164,7 +164,7 @@ def hl_card(src, alt, cap, href="", title="", meta="", prefix="From", note=""):
     if href: img = f'<a href="{e(href)}">{img}</a>'
     # one running line: caption (theme colour) + "From / Adapted from <paper>, journal year." + optional extra note
     parts = []
-    if cap: parts.append(f'<span style="color:var(--accent)">{rich(endp(cap))}</span>')
+    if cap: parts.append(f'<span style="color:var(--ink)">{rich(endp(cap))}</span>')
     if title and href: parts.append(f'{e(prefix or "From")} <a href="{e(href)}">{e(title)}</a>, {e(meta)}.')
     if note: parts.append(rich(endp(note)))
     return f"<figure>{img}<figcaption>{' '.join(parts)}</figcaption></figure>", (w / h if w and h else 1.5)
