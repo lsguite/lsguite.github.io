@@ -153,17 +153,24 @@ def hl_image(src):
     except Exception:
         return photo_info(src)
 
-def hl_card(src, alt, cap, href="", title="", meta=""):
+def endp(t):
+    t = t.strip()
+    return t if t[-1:] in ".!?:" else t + "."
+
+def hl_card(src, alt, cap, href="", title="", meta="", prefix="From", note=""):
     t, w, h = hl_image(src)
     ratio = f"aspect-ratio:{w}/{h};" if w and h else "aspect-ratio:auto;"
     img = f'<img loading="lazy" decoding="async" src="{e(t)}" alt="{e(alt)}" style="{ratio}object-fit:contain;background:var(--line)">'
     if href: img = f'<a href="{e(href)}">{img}</a>'
-    c = f'<span style="display:block;color:var(--ink)">{rich(cap)}</span>' if cap else ""
-    s = f'<span style="display:block">From <a href="{e(href)}">{e(title)}</a>, {e(meta)}</span>' if title and href else ""
-    return f"<figure>{img}<figcaption>{c}{s}</figcaption></figure>", (w / h if w and h else 1.5)
+    # one running line: caption (theme colour) + "From / Adapted from <paper>, journal year." + optional extra note
+    parts = []
+    if cap: parts.append(f'<span style="color:var(--accent)">{rich(endp(cap))}</span>')
+    if title and href: parts.append(f'{e(prefix or "From")} <a href="{e(href)}">{e(title)}</a>, {e(meta)}.')
+    if note: parts.append(rich(endp(note)))
+    return f"<figure>{img}<figcaption>{' '.join(parts)}</figcaption></figure>", (w / h if w and h else 1.5)
 
 # Research highlights: figures listed in "figures" (data.json) if any, otherwise the figure of each first-author paper (max 3)
-cards = [hl_card(f["src"].lstrip("/"), f.get("alt", ""), f.get("caption", ""), f.get("url", "")) for f in D.get("figures", []) if os.path.exists(f.get("src", "").lstrip("/"))]
+cards = [hl_card(f["src"].lstrip("/"), f.get("alt", ""), f.get("caption", ""), f.get("url", ""), "", "", "", f.get("from", "From"), f.get("note", "")) for f in D.get("figures", []) if os.path.exists(f.get("src", "").lstrip("/"))]
 if not cards:
     chosen = [p for p in D["publications"] if p.get("highlight") is True or (p.get("highlight_figure") or {}).get("src")]   # papers flagged "highlight": true win; otherwise all first-author papers
     pool = chosen or [p for p in D["publications"] if p.get("category") == "First author" and p.get("highlight") is not False]
@@ -173,7 +180,7 @@ if not cards:
         src = fg.get("src", "").lstrip("/")
         if src and os.path.exists(src):
             href = p.get("url") or (f"https://doi.org/{p['doi']}" if p.get("doi") else "")
-            cards.append(hl_card(src, fg.get("alt", ""), fg.get("caption", ""), href, p["title"], f'{p.get("venue", "")} {p["year"]}'))
+            cards.append(hl_card(src, fg.get("alt", ""), fg.get("caption", ""), href, p["title"], f'{p.get("venue", "")} {p["year"]}', fg.get("from", "From"), fg.get("note", "")))
 # Layout: 1st figure on the left, the next two stacked on the right; the left column's width is set so both columns end up about equally tall
 cs = cards[:3]; highlights = ""
 if cs:
