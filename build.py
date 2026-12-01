@@ -130,8 +130,31 @@ if media.endswith((".mp4", ".webm")):
     stage = f'<div class="stage media"><video src="{e(media)}"{pa} loop muted playsinline{" controls" if S.get("hero_controls") else " disablepictureinpicture"} preload="metadata"></video></div>'
 elif media: stage = f'<div class="stage media"><img src="{e(media)}" alt="{e(S.get("hero_alt", "Illustration of my research"))}"></div>'
 else: stage = '<div class="stage"><canvas id="stage" role="img" aria-label="Animated network of drifting points"></canvas></div>'
+def hl_image(src):
+    """Trim white / near-white borders off a highlight figure so figures aren't padded differently. Returns (path, w, h)."""
+    if not Image: return photo_info(src)
+    try:
+        from PIL import ImageChops
+        with Image.open(src) as im0:
+            im = ImageOps.exif_transpose(im0)
+            if im.mode in ("RGBA", "LA", "P"):
+                im = im.convert("RGBA"); im = Image.alpha_composite(Image.new("RGBA", im.size, (255, 255, 255, 255)), im)
+            im = im.convert("RGB")
+            diff = ImageChops.difference(im, Image.new("RGB", im.size, (255, 255, 255)))
+            diff = ImageChops.add(diff, diff, 2.0, -20)          # ignore pixels within ~20 levels of pure white
+            box = diff.getbbox()
+            if box: im = im.crop(box)
+            w, h = im.size
+            if w > 1100: im = im.resize((1000, round(h * 1000 / w)), Image.LANCZOS); w, h = im.size
+            os.makedirs("thumbs", exist_ok=True)
+            t = "thumbs/hl_" + src.replace("/", "_").rsplit(".", 1)[0] + ".jpg"
+            im.save(t, quality=90, optimize=True, progressive=True)
+            return t, w, h
+    except Exception:
+        return photo_info(src)
+
 def hl_card(src, alt, cap, href="", title="", meta=""):
-    t, w, h = photo_info(src)
+    t, w, h = hl_image(src)
     ratio = f"aspect-ratio:{w}/{h};" if w and h else "aspect-ratio:auto;"
     img = f'<img loading="lazy" decoding="async" src="{e(t)}" alt="{e(alt)}" style="{ratio}object-fit:contain;background:var(--line)">'
     if href: img = f'<a href="{e(href)}">{img}</a>'
@@ -155,7 +178,7 @@ if not cards:
 cs = cards[:3]; highlights = ""
 if cs:
     side = cs[1:]
-    a = min(1.6, max(0.9, cs[0][1] * sum(1 / r for _, r in side))) if side else 1
+    a = min(1.6, max(0.6, cs[0][1] * sum(1 / r for _, r in side))) if side else 1
     col = "display:flex;flex-direction:column;gap:1.5rem;min-width:0"
     left = f'<div style="{col};flex:{a:.3f} 1 320px">{cs[0][0]}</div>'
     sidehtml = "".join(h for h, _ in side)
