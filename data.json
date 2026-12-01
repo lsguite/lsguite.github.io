@@ -92,9 +92,11 @@
     "caption": "Sympathetic flares and magnetic connectivity between two solar active regions"
    },
    "highlight_figure": {
-    "src": "figures/SympatheticFlaresOnePanel_v3.png",
-    "alt": "",
-    "caption": "Sympathetic flares and magnetic connectivity between two solar active regions"
+     "src": "figures/SympatheticFlaresOnePanel_v3.png",
+     "alt": "Sympathetic flares and magnetic connectivity between two solar active regions",
+     "caption": "Sympathetic flares and magnetic connectivity between two solar active regions",
+     "from": "Adapted from",
+     "note": "Selected as a Research Highlight in A&A"
    }
   },
   
