@@ -180,7 +180,7 @@ if cs:
     side = cs[1:]
     a = min(1.6, max(0.6, cs[0][1] * sum(1 / r for _, r in side))) if side else 1
     col = "display:flex;flex-direction:column;gap:1.5rem;min-width:0"
-    left = f'<div style="{col};flex:{a:.3f} 1 320px">{cs[0][0]}</div>'
+    left = f'<div style="{col};flex:{a:.3f} 1 {a * 320:.0f}px">{cs[0][0]}</div>'   # basis proportional to grow => widths stay exactly proportional to the ratio
     sidehtml = "".join(h for h, _ in side)
     right = f'<div style="{col};flex:1 1 320px">{sidehtml}</div>' if side else ""
     highlights = ('<section style="margin-bottom:3rem"><h2>Research highlights</h2>'
