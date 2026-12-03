@@ -88,3 +88,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .hl{display:flex;gap:1.5rem}
 .hl figure{flex:var(--r) 1 0;min-width:0}
 @media (max-width:640px){.hl{flex-direction:column}.hl figure{flex:none}}
+
+.poster-grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));align-items:start}
+.poster .thumb{margin-top:0;align-self:stretch}
+.poster .thumb img{width:100%;max-height:none}
