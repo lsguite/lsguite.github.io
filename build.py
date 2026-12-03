@@ -78,10 +78,14 @@ def posters(items):
         for me in S.get("me", []): auth = auth.replace(e(me), f"<strong>{e(me)}</strong>")
         thumb = f'<a class="thumb" href="{e(pdf)}"><img loading="lazy" src="{e(prev)}.png" alt="Preview of the poster: {e(p["title"])}"></a>' if has and os.path.exists(prev + ".png") else ""
         yr = (re.findall(r"\d{4}", p.get("date", "")) or [""])[0]
-        out += (f'<article class="poster" itemscope itemtype="https://schema.org/CreativeWork">{thumb}<div>'
-                f'<h3 itemprop="name">{t}</h3><p class="auth">{auth}</p><p><em>{e(p.get("event",""))}</em>, {e(p.get("date",""))}</p>'
-                f'<meta itemprop="datePublished" content="{yr}">'
-                + (f'<ul class="badges"><li>{e(p["note"])}</li></ul>' if p.get("note") else "") + "</div></article>")
+        badge = f'<ul class="badges"><li>{e(p["note"])}</li></ul>' if p.get("note") else ""
+        if S.get("poster_details"):    # full card: title, authors, event
+            body = (f'<h3 itemprop="name">{t}</h3><p class="auth">{auth}</p><p><em>{e(p.get("event",""))}</em>, {e(p.get("date",""))}</p>')
+        else:                          # compact card (default): event, date and highlight only; the title stays in the page for search engines / screen readers
+            ev = e(p.get("event", "")); ev = f'<a href="{e(pdf)}">{ev}</a>' if has else ev
+            body = f'<h3>{ev}</h3><p>{e(p.get("date",""))}</p><meta itemprop="name" content="{e(p["title"])}">'
+        out += (f'<article class="poster" itemscope itemtype="https://schema.org/CreativeWork">{thumb}<div>{body}'
+                f'<meta itemprop="datePublished" content="{yr}">{badge}</div></article>')
     return f'<div class="poster-grid">{out}</div>' if out else ""
 
 try:
